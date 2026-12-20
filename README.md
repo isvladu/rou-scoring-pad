@@ -112,7 +112,7 @@ tests/
   games/<gameId>/      per-game scoring, validation, schedule, storage tests
 public/icons/          SVG icons referenced by the PWA manifest
 vite.config.ts         Vite + PWA + Tailwind + Vitest config
-CLAUDE.md              project guidance for AI agents
+AGENTS.md              project guidance for AI agents (CLAUDE.md imports it)
 ```
 
 ## Working on the code
