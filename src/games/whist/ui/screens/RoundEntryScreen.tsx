@@ -13,6 +13,7 @@ import {
   type WhistRoundEntry,
 } from '../../domain/types';
 import PlayerStepper from '../../../../core/components/PlayerStepper';
+import PremiereNotice from '../components/PremiereNotice';
 import WhistBidStepper from '../components/WhistBidStepper';
 
 function emptyCounts(players: Player[]): Record<PlayerId, number> {
@@ -94,6 +95,8 @@ function RoundEntryForm({ game, info }: { game: WhistGame; info: WhistRoundInfo 
           <p className="text-xs text-slate-500">{t('game.dealerIs', { name: dealer.name })}</p>
         )}
       </div>
+
+      <PremiereNotice game={game} />
 
       <WhistBidStepper
         players={game.players}

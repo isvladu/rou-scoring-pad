@@ -51,6 +51,12 @@
       "dealerConstraint": "Total bids cannot equal {{handSize}} — dealer constraint."
     }
   },
+  "premiere": {
+    "away_one": "{{name}} is {{count}} exact bid away from premiere (+{{bonus}})",
+    "away_other": "{{name}} is {{count}} exact bids away from premiere (+{{bonus}})",
+    "earned": "{{name}} earned the premiere bonus: +{{bonus}}",
+    "badge": "premiere +{{bonus}}"
+  },
   "history": {
     "title": "History",
     "empty": "No rounds played yet.",
