@@ -51,6 +51,13 @@
       "dealerConstraint": "Suma licitațiilor nu poate fi {{handSize}} — restricția împărțitorului."
     }
   },
+  "premiere": {
+    "away_one": "{{name}} mai are nevoie de o licitație ghicită pentru premieră (+{{bonus}})",
+    "away_few": "{{name}} mai are nevoie de {{count}} licitații ghicite pentru premieră (+{{bonus}})",
+    "away_other": "{{name}} mai are nevoie de {{count}} de licitații ghicite pentru premieră (+{{bonus}})",
+    "earned": "{{name}} a obținut bonusul de premieră: +{{bonus}}",
+    "badge": "premieră +{{bonus}}"
+  },
   "history": {
     "title": "Istoric",
     "empty": "Nicio rundă jucată încă.",

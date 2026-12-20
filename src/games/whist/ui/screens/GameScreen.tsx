@@ -4,6 +4,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useWhistGameStore } from '../../state/gameStore';
 import { totalScores } from '../../domain/scoring';
 import Scoreboard from '../../../../core/components/Scoreboard';
+import PremiereNotice from '../components/PremiereNotice';
 import WhistRoundHistory from '../components/WhistRoundHistory';
 
 export default function GameScreen() {
@@ -45,6 +46,8 @@ export default function GameScreen() {
           </p>
         )}
       </section>
+
+      <PremiereNotice game={active} showEarned />
 
       <Scoreboard
         players={active.players}

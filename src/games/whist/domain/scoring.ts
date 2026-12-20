@@ -1,4 +1,4 @@
-import type { Player, PlayerId, WhistRound, WhistRoundEntry } from './types';
+import type { Player, PlayerId, WhistGame, WhistRound, WhistRoundEntry } from './types';
 import type { WhistScoringConfig } from '../config/scoringDefaults';
 
 /**
@@ -19,6 +19,70 @@ export function priorStreaks(
       const bid = r.entry.bids[p.id] ?? 0;
       const tricks = r.entry.tricks[p.id] ?? 0;
       out[p.id] = bid === tricks ? out[p.id] + 1 : 0;
+    }
+  }
+  return out;
+}
+
+/**
+ * Whether an exact bid in this round completes a premiere streak, given the
+ * player's streak going INTO the round. Single source of truth for the rule:
+ * 1-card rounds never count, and a 0 bonus or length disables it.
+ */
+function hitCompletesPremiere(
+  priorStreak: number,
+  handSize: number,
+  scoring: WhistScoringConfig,
+): boolean {
+  return (
+    handSize > 1 &&
+    scoring.premiereBonus > 0 &&
+    scoring.premiereStreakLength > 0 &&
+    (priorStreak + 1) % scoring.premiereStreakLength === 0
+  );
+}
+
+/** Players who earned the premiere bonus in the given committed round. */
+export function premiereEarners(
+  game: Pick<WhistGame, 'players' | 'rounds' | 'scoring'>,
+  roundIndex: number,
+): PlayerId[] {
+  const round = game.rounds[roundIndex];
+  if (!round) return [];
+  const prior = priorStreaks(game.players, game.rounds.slice(0, roundIndex));
+  return game.players
+    .filter(
+      (p) =>
+        (round.entry.bids[p.id] ?? 0) === (round.entry.tricks[p.id] ?? 0) &&
+        hitCompletesPremiere(prior[p.id], round.handSize, game.scoring),
+    )
+    .map((p) => p.id);
+}
+
+/** How many hits away from the bonus a player must be to be called "close". */
+const PREMIERE_CLOSE_HITS = 2;
+
+/**
+ * Exact bids still needed for the next premiere, for players who are close to
+ * it. Players are left out when they have no streak underway, or when too few
+ * rounds of 2+ cards remain in the schedule to complete it.
+ */
+export function hitsToPremiere(
+  game: Pick<WhistGame, 'players' | 'rounds' | 'scoring' | 'schedule'>,
+): Record<PlayerId, number> {
+  const { premiereBonus, premiereStreakLength } = game.scoring;
+  const out: Record<PlayerId, number> = {};
+  if (premiereBonus <= 0 || premiereStreakLength <= 0) return out;
+
+  const countingRoundsLeft = game.schedule
+    .slice(game.rounds.length)
+    .filter((handSize) => handSize > 1).length;
+  const streaks = priorStreaks(game.players, game.rounds);
+  for (const p of game.players) {
+    const progress = streaks[p.id] % premiereStreakLength;
+    const needed = premiereStreakLength - progress;
+    if (progress > 0 && needed <= PREMIERE_CLOSE_HITS && needed <= countingRoundsLeft) {
+      out[p.id] = needed;
     }
   }
   return out;
@@ -62,18 +126,8 @@ export function computeRoundScores(
       score = -Math.abs(bid - tricks) * scoring.missPenaltyPerTrick;
     }
 
-    // Premiere streak bonus — only meaningful for hits in non-1-card rounds
-    // and only when the rule is enabled.
-    if (
-      hit &&
-      handSize > 1 &&
-      scoring.premiereBonus > 0 &&
-      scoring.premiereStreakLength > 0
-    ) {
-      const newStreak = (priorStreak?.[p.id] ?? 0) + 1;
-      if (newStreak % scoring.premiereStreakLength === 0) {
-        score += scoring.premiereBonus;
-      }
+    if (hit && hitCompletesPremiere(priorStreak?.[p.id] ?? 0, handSize, scoring)) {
+      score += scoring.premiereBonus;
     }
 
     out[p.id] = score;
